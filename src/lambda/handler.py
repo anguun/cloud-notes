@@ -1,13 +1,4 @@
 """Notes API Lambda behind an API Gateway HTTP API with a Cognito JWT authorizer.
-
-Routes:
-    GET    /notes          list the caller's notes (optional ?q= and ?tag=)
-    POST   /notes          create a note
-    PUT    /notes/{id}     update a note
-    DELETE /notes/{id}     delete a note
-
-Every note is stored under the caller's Cognito "sub", so users can only
-ever see or change their own notes.
 """
 import json
 import logging
