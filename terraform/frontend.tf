@@ -48,10 +48,7 @@ data "aws_cloudfront_response_headers_policy" "security" {
   name = "Managed-SecurityHeadersPolicy"
 }
 
-# Accepted risks for a demo-scale project (documented in the README):
-# - WAF costs a monthly fee per web ACL and rules; skipped for this project.
-# - Minimum TLS policy cannot be set on the default *.cloudfront.net certificate;
-#   it needs a custom domain and ACM certificate.
+
 #tfsec:ignore:aws-cloudfront-enable-waf
 #tfsec:ignore:aws-cloudfront-use-secure-tls-policy
 resource "aws_cloudfront_distribution" "site" {
