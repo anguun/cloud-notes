@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Notes</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --slate: #52606d;
+    --mist: #eef1f4;
+    --line: #d3d9e0;
+    --paper: #ffffff;
+    --mark: #f7d94c;
+    --danger: #b42318;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--mist); line-height: 1.5; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Sign in */
+  .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 32px; }
+  .auth-card h1 { font-family: var(--serif); font-size: 2rem; margin: 0 0 4px; }
+  .auth-card h1 span { background: linear-gradient(transparent 55%, var(--mark) 55%); }
+  .auth-card p.sub { margin: 0 0 24px; color: var(--slate); }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 16px 0 4px; }
+  input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+  .btn { padding: 10px 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 4px; font-weight: 600; }
+  .btn.full { width: 100%; margin-top: 24px; }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  .link { background: none; border: 0; padding: 0; color: var(--slate); text-decoration: underline; }
+  .switch { margin: 16px 0 0; font-size: .9rem; color: var(--slate); }
+  .msg { margin: 16px 0 0; min-height: 1.5em; font-size: .9rem; }
+  .msg.error { color: var(--danger); }
+
+  /* App */
+  .app { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+  .side { background: var(--paper); border-right: 1px solid var(--line); display: flex; flex-direction: column; max-height: 100vh; }
+  .side-head { padding: 16px; border-bottom: 1px solid var(--line); }
+  .side-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .side-top h2 { font-family: var(--serif); font-size: 1.4rem; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 2px 10px; font-size: .8rem; }
+  .chip[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); font-weight: 600; }
+  .list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+  .list button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); border-left: 6px solid transparent; padding: 12px 16px 12px 12px; }
+  .list button[aria-current="true"] { border-left-color: var(--mark); background: var(--mist); }
+  .list .t { display: block; font-family: var(--serif); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .p { display: block; color: var(--slate); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { padding: 24px 16px; color: var(--slate); }
+  .main { padding: 32px; max-width: 820px; width: 100%; }
+  .editor { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+  .editor input.title { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--mark); border-radius: 0; padding: 4px 0; }
+  .editor textarea { font-family: var(--serif); font-size: 1.05rem; min-height: 340px; resize: vertical; margin-top: 16px; line-height: 1.7; }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+  .actions .spacer { flex: 1; }
+  .placeholder { color: var(--slate); padding: 48px 0; text-align: center; }
+
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .side { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="auth" id="auth">
+  <div class="auth-card">
+    <h1><span>Cloud Notes</span></h1>
+    <p class="sub" id="authSub">Sign in to see your notes.</p>
+
+    <form id="authForm" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div id="codeRow" hidden>
+        <label for="code">Verification code from your email</label>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code">
+      </div>
+      <button class="btn full" id="authBtn" type="submit">Sign in</button>
+    </form>
+
+    <p class="switch"><span id="switchText">New here?</span> <button class="link" id="switchBtn" type="button">Create an account</button></p>
+    <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-top">
+        <h2>Notes</h2>
+        <div>
+          <button class="btn" id="newBtn" type="button">New note</button>
+          <button class="btn ghost" id="outBtn" type="button">Sign out</button>
+        </div>
+      </div>
+      <label class="sr" for="search" style="margin:0 0 4px">Search notes</label>
+      <input id="search" type="search" placeholder="Search titles, text, tags">
+      <div class="chips" id="chips"></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+
+  <main class="main">
+    <div class="placeholder" id="placeholder">Pick a note on the left, or start a new one.</div>
+    <form class="editor" id="editor" hidden>
+      <label for="title" style="margin-top:0">Title</label>
+      <input class="title" id="title" maxlength="200" required>
+      <label for="body">Note</label>
+      <textarea id="body" maxlength="10000"></textarea>
+      <label for="tags">Tags, separated by commas</label>
+      <input id="tags" placeholder="school, ideas">
+      <div class="actions">
+        <button class="btn" type="submit">Save note</button>
+        <button class="btn danger" id="delBtn" type="button">Delete note</button>
+        <span class="spacer"></span>
+        <span class="msg" id="appMsg" role="status" aria-live="polite" style="margin:0"></span>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const cfg = window.APP_CONFIG;
+  const $ = (id) => document.getElementById(id);
+  const IDP = `https://cognito-idp.${cfg.region}.amazonaws.com/`;
+
+  let mode = "signin";       // signin | signup | confirm
+  let token = null;
+  let notes = [];
+  let current = null;        // note being edited, or {} for a new one
+  let activeTag = "";
+
+  // ---------- Cognito (plain HTTPS calls, no SDK) ----------
+  async function idp(target, payload) {
+    const res = await fetch(IDP, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}` },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(friendly(data));
+    return data;
+  }
+  function friendly(err) {
+    const map = {
+      NotAuthorizedException: "Wrong email or password.",
+      UserNotFoundException: "Wrong email or password.",
+      UsernameExistsException: "That email already has an account. Try signing in.",
+      InvalidPasswordException: "Password needs 10+ characters with upper case, lower case, and a number.",
+      CodeMismatchException: "That code is not right. Check your email and try again.",
+      ExpiredCodeException: "That code expired. Create the account again to get a new one.",
+      UserNotConfirmedException: "Confirm your email first. Create the account again to get a new code.",
+    };
+    const key = (err.__type || "").split("#").pop();
+    return map[key] || err.message || "Something went wrong. Try again.";
+  }
+
+  // ---------- API ----------
+  async function api(path, opts = {}) {
+    const res = await fetch(cfg.apiBaseUrl + path, {
+      ...opts,
+      headers: { "Content-Type": "application/json", Authorization: token },
+    });
+    if (res.status === 401) { signOut("Your session ended. Sign in again."); throw new Error("expired"); }
+    const data = res.status === 204 ? null : await res.json();
+    if (!res.ok) throw new Error(data?.error || "Request failed.");
+    return data;
+  }
+
+  // ---------- Auth UI ----------
+  function setMode(next) {
+    mode = next;
+    $("codeRow").hidden = next !== "confirm";
+    $("authBtn").textContent = { signin: "Sign in", signup: "Create account", confirm: "Confirm email" }[next];
+    $("authSub").textContent = { signin: "Sign in to see your notes.", signup: "Create an account to start taking notes.", confirm: "We emailed you a code. Enter it below." }[next];
+    $("switchText").textContent = next === "signin" ? "New here?" : "Already have an account?";
+    $("switchBtn").textContent = next === "signin" ? "Create an account" : "Sign in";
+    $("password").autocomplete = next === "signin" ? "current-password" : "new-password";
+    authMsg("");
+  }
+  function authMsg(text, isError) {
+    const el = $("authMsg"); el.textContent = text; el.className = "msg" + (isError ? " error" : "");
+  }
+
+  $("switchBtn").onclick = () => setMode(mode === "signin" ? "signup" : "signin");
+
+  $("authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const Username = $("email").value.trim();
+    const Password = $("password").value;
+    authMsg("Working...");
+    try {
+      if (mode === "signup") {
+        await idp("SignUp", { ClientId: cfg.clientId, Username, Password, UserAttributes: [{ Name: "email", Value: Username }] });
+        setMode("confirm"); authMsg("Code sent. Check your email.");
+      } else if (mode === "confirm") {
+        await idp("ConfirmSignUp", { ClientId: cfg.clientId, Username, ConfirmationCode: $("code").value.trim() });
+        setMode("signin"); authMsg("Email confirmed. Sign in below.");
+      } else {
+        const data = await idp("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: cfg.clientId, AuthParameters: { USERNAME: Username, PASSWORD: Password } });
+        token = data.AuthenticationResult.IdToken;
+        sessionStorage.setItem("token", token);
+        showApp();
+      }
+    } catch (err) { authMsg(err.message, true); }
+  };
+
+  function signOut(message) {
+    token = null; sessionStorage.removeItem("token");
+    $("app").hidden = true; $("auth").hidden = false;
+    $("password").value = "";
+    setMode("signin"); if (message) authMsg(message, true);
+  }
+  $("outBtn").onclick = () => signOut();
+
+  // ---------- Notes UI ----------
+  async function showApp() {
+    $("auth").hidden = true; $("app").hidden = false;
+    current = null; renderEditor();
+    await load();
+  }
+
+  async function load() {
+    const q = $("search").value.trim();
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (activeTag) params.set("tag", activeTag);
+    try {
+      const data = await api("/notes" + (params.toString() ? "?" + params : ""));
+      notes = data.notes;
+      renderList();
+      if (!q && !activeTag) renderChips();
+    } catch (err) { if (err.message !== "expired") appMsg(err.message, true); }
+  }
+
+  let allTags = [];
+  function renderChips() {
+    allTags = [...new Set(notes.flatMap((n) => n.tags || []))].sort();
+    const box = $("chips"); box.replaceChildren();
+    allTags.forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = t;
+      b.setAttribute("aria-pressed", String(t === activeTag));
+      b.onclick = () => { activeTag = activeTag === t ? "" : t; renderChips(); load(); };
+      box.append(b);
+    });
+  }
+
+  function renderList() {
+    const ul = $("list"); ul.replaceChildren();
+    if (!notes.length) {
+      const li = document.createElement("li"); li.className = "empty";
+      li.textContent = $("search").value || activeTag ? "No notes match. Clear the search or tag." : "No notes yet. Select New note to write your first one.";
+      ul.append(li); return;
+    }
+    notes.forEach((n) => {
+      const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button";
+      const t = document.createElement("span"); t.className = "t"; t.textContent = n.title;
+      const p = document.createElement("span"); p.className = "p"; p.textContent = n.body || "No text";
+      b.append(t, p);
+      if (current && current.note_id === n.note_id) b.setAttribute("aria-current", "true");
+      b.onclick = () => { current = n; renderEditor(); renderList(); };
+      li.append(b); ul.append(li);
+    });
+  }
+
+  function renderEditor() {
+    $("placeholder").hidden = !!current; $("editor").hidden = !current;
+    if (!current) return;
+    $("title").value = current.title || "";
+    $("body").value = current.body || "";
+    $("tags").value = (current.tags || []).join(", ");
+    $("delBtn").hidden = !current.note_id;
+    appMsg("");
+    $("title").focus();
+  }
+
+  function appMsg(text, isError) {
+    const el = $("appMsg"); el.textContent = text; el.className = "msg" + (isError ? " error" : ""); el.style.margin = "0";
+  }
+
+  $("newBtn").onclick = () => { current = {}; renderEditor(); renderList(); };
+
+  $("editor").onsubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      title: $("title").value, body: $("body").value,
+      tags: $("tags").value.split(",").map((t) => t.trim()).filter(Boolean),
+    };
+    try {
+      const saved = current.note_id
+        ? await api(`/notes/${current.note_id}`, { method: "PUT", body: JSON.stringify(payload) })
+        : await api("/notes", { method: "POST", body: JSON.stringify(payload) });
+      current = saved; await load(); renderList(); appMsg("Saved.");
+    } catch (err) { if (err.message !== "expired") appMsg(err.message, true); }
+  };
+
+  $("delBtn").onclick = async () => {
+    if (!current?.note_id || !confirm("Delete this note? This cannot be undone.")) return;
+    try {
+      await api(`/notes/${current.note_id}`, { method: "DELETE" });
+      current = null; renderEditor(); await load();
+    } catch (err) { if (err.message !== "expired") appMsg(err.message, true); }
+  };
+
+  let timer;
+  $("search").oninput = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+
+  // ---------- Start ----------
+  token = sessionStorage.getItem("token");
+  if (token) showApp(); else setMode("signin");
+})();
+</script>
+</body>
+</html>

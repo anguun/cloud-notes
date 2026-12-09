@@ -1,0 +1,22 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.lock.hcl.bak
+terraform/build/
+crash.log
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+
+# Secrets (never commit these)
+.env
+*.pem
+*.key
+
+# Local backend config (copy of backend.hcl.example)
+backend.hcl

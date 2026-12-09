@@ -1,0 +1,5 @@
+# Copy to backend.hcl (which is gitignored) and fill in the values that
+# `terraform output` prints after you run the bootstrap stack.
+bucket         = "cloud-notes-tfstate-<YOUR_ACCOUNT_ID>"
+region         = "us-west-2"
+dynamodb_table = "cloud-notes-tflock"
