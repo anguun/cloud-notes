@@ -1,9 +1,7 @@
 terraform {
   required_version = ">= 1.5.0"
 
-  # Remote state in S3 with locking. bucket, region, and dynamodb_table are
-  # passed at init time (see backend.hcl.example) so nothing account specific
-  # is hard coded here.
+
   backend "s3" {
     key     = "cloud-notes/terraform.tfstate"
     encrypt = true
