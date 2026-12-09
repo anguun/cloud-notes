@@ -1,5 +1,6 @@
 name: CI/CD
 
+
 on:
   push:
     branches: [main]
@@ -90,7 +91,14 @@ jobs:
         run: |
           TOKEN=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
           python3 -c "import sys,json,base64; p=sys.argv[1].split('.')[1]; p+='='*(-len(p)%4); c=json.loads(base64.urlsafe_b64decode(p)); print({k: c.get(k) for k in ('sub','aud','repository','ref')})" "$TOKEN"
+  
+      - uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          working_directory: terraform
+          additional_args: --minimum-severity HIGH
 
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      
       - name: Assume AWS deploy role (OIDC, no stored keys)
         uses: aws-actions/configure-aws-credentials@v4
         with:
