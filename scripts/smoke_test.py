@@ -2,11 +2,9 @@
 """Post-deploy smoke test against the live Cloud Notes stack.
 
 Runs in the CI/CD pipeline right after `terraform apply`. It checks:
-  1. The website is served over HTTPS.
-  2. The API rejects requests with no token and with a bad token.
-  3. A real signed-in user can create, list, update, and delete a note.
-
-It creates a temporary Cognito user (no email is sent) and always deletes it.
+  The website is served over HTTPS.
+  The API rejects requests with no token and with a bad token.
+  A real signed-in user can create, list, update, and delete a note.
 
 Required environment variables:
   SITE_URL, API_URL, USER_POOL_ID, CLIENT_ID
