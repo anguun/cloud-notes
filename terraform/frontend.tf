@@ -14,8 +14,6 @@ resource "aws_s3_bucket_public_access_block" "site" {
   restrict_public_buckets = true
 }
 
-# Accepted risk: AWS managed keys (AES256) instead of a customer managed KMS key,
-# which would add key cost and key policy complexity for CloudFront access.
 #tfsec:ignore:aws-s3-encryption-customer-key
 resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   bucket = aws_s3_bucket.site.id
