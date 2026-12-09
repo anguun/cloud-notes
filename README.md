@@ -81,10 +81,3 @@ No secrets in the repo. Known accepted risks: no WAF, default CloudFront certifi
 
 ## Screenshots
 
-![Terraform apply](docs/screenshots/terraform-apply.png)
-![AWS resources](docs/screenshots/aws-resources.png)
-![IAM permissions](docs/screenshots/iam-permissions.png)
-![The app](docs/screenshots/app.png)
-![Tests passing](docs/screenshots/tests.png)
-![Pipeline](docs/screenshots/pipeline.png)
-![Monitoring](docs/screenshots/monitoring.png)
