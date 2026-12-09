@@ -1,10 +1,4 @@
-# One-time setup, run by you with admin credentials from your own machine.
-# Creates: the remote state bucket + lock table, and the GitHub Actions deploy
-# identity (OIDC provider + IAM role). The main app stack in ../terraform
-# stores its state here and GitHub Actions deploys it with that role.
-#
-# This stack keeps its own state locally (terraform.tfstate, gitignored).
-# Keep that file; it is the only record of these few resources.
+
 
 terraform {
   required_version = ">= 1.5.0"
