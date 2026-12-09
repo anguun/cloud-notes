@@ -1,4 +1,4 @@
-# Terraform
+#Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -13,10 +13,10 @@ __pycache__/
 .venv/
 *.pyc
 
-# Secrets (never commit these)
+#Secrets
 .env
 *.pem
 *.key
 
-# Local backend config (copy of backend.hcl.example)
+#Local backend config (copy of backend.hcl.example)
 backend.hcl
